@@ -15,3 +15,14 @@
   où pour chaque split $s \in \{\text{val\_in}, \text{val\_ood}\}$ :
   $$S_s = 0.40 \, \overline{\varepsilon}_s + 0.30 \, \text{median}(\varepsilon_s) + 0.30 \, p_{95}(\varepsilon_s)$$
 - **Justification** : Combine moyenne, médiane et 95e centile (conformément à la section 2.4) et accorde un poids majoritaire (65 %) à la généralisation vers les tailles non vues (`val_ood`).
+
+## D1.1 — Choix de la méthode finale de la Partie I et justifications théoriques
+- **Justification mathématique** :
+  1. **Convexité à supports connus (P1–P3)** : Pour un couple $(S_1, S_2)$ fixé, $f(z) = \|M z - b\|_2^2$ a pour hessienne $2 M^T M \succeq 0$, donc le problème est **convexe** et toute descente converge vers l'optimum global à une vitesse gouvernée par $\kappa(M^T M)$.
+  2. **Équivalence $L = 0 \Leftrightarrow$ Nash et non-convexité sans support (P5–P7)** : $L(x, y) = \sum_i r_i^2 + \sum_j s_j^2 \ge 0$ s'annule ssi tous les regrets $r_i, s_j$ sont nuls, ce qui équivaut exactement à la condition d'équilibre de Nash. Toutefois $L(x, y)$ est **non convexe** (produits bilinéaires couplés $x^T A y$ et $x^T B y$, multiples équilibres et points selles), d'où la nécessité de redémarrages aléatoires.
+  3. **Coût exponentiel de l'énumération (P4)** : Par l'identité de Vandermonde, le nombre de couples de supports de même taille vaut $\sum_{k \ge 1} \binom{m}{k}\binom{n}{k} = \binom{m+n}{m} - 1 \sim \frac{4^n}{\sqrt{\pi n}}$ (12 869 couples en $8\times 8$, $1.38 \times 10^{11}$ en $20\times 20$).
+- **Choix retenu (critère : taux de succès puis temps médian)** :
+  - **Supports connus** : **`P3` (CGLS)** — 97.9% de succès, temps médian `0.30 ms` (devant `P1` 97.2% / `0.34 ms` et `P2` 92.2% / `4.92 ms`).
+  - **Méthode exacte complète (`n <= 8`)** : **`P4` (énumération + `P1`/`P3`)** — 98.4% de succès (`100%` pour `n <= 6`), temps médian `1.83 ms`.
+  - **Méthode d'optimisation générale sans support (toutes tailles)** : **`P7` (GD projetée sur le simplexe)** — **35.1%** de succès à `ε < 1e-6` (contre 5.8% pour `P6` et 5.3% pour `P5`) et temps médian `953.7 ms` (contre `1110.9 ms` pour `P6`), car la projection euclidienne atteint exactement les faces frontières du simplexe sans blocage du facteur softmax $x_i(1-x_i) \to 0$. (`P6` reste pertinent si l'on tolère `ε < 1e-2` : 98.3% sous `1e-2`, p95 `5.40e-3`).
+- **Preuve** : `results/results.csv` (`part1_*`), `report/tables/table1_part1_summary.md`, `report/figures/fig1_part1_convergence.png`, `report/figures/fig2_part1_scaling.png`.
