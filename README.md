@@ -70,6 +70,25 @@ projet_nash/
 
 ---
 
+## Matériel et environnement d'exécution
+
+Les expériences, la génération des jeux de données et les entraînements ont été réalisés sur la configuration suivante :
+
+| Composant | Spécification |
+|---|---|
+| **GPU** | NVIDIA GeForce RTX 2060 — 6144 MiB VRAM (pilote `616.64`, CUDA `12.8`) |
+| **CPU** | AMD Ryzen 5 5500 — 6 cœurs physiques / 12 threads logiques |
+| **RAM** | 16 Go (`15.88 GiB` utilisables) |
+| **OS** | Microsoft Windows 11 Pro (`10.0.26300`) |
+| **Logiciels** | Python `3.13.14` · PyTorch `2.11.0+cu128` · NumPy `2.5.5` |
+
+### Contraintes GPU et gestion mémoire
+- **Précision mixte** : utilisation de `fp16` (`torch.amp.autocast` + `GradScaler`) plutôt que `bf16` (non supporté matériellement sur RTX 2060), avec calcul des softmax, gradients de raffinement et métriques d'évaluation en `fp32` / `float64`.
+- **Contrôle de la VRAM** : batching regroupé par dimension $(m, n)$ sous plafond de cellules (`batch_cells = 16384`) et division automatique par 2 de la taille de lot en cas d'OOM.
+- **Pics VRAM mesurés à l'entraînement** : `MLPBaseline` (`33.3 Mo`), `BipartiteGNNNash` (`774.0 Mo`), `AxialNashTransformer` (`1031.1 Mo`) et `AxialRefineNash` (`1051.3 Mo`).
+
+---
+
 ## Démarrage rapide (VS Code / PowerShell)
 
 Depuis le dossier `projet_nash/` :
