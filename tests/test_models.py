@@ -117,3 +117,25 @@ def test_best_equilibrium_loss_mode():
     )
     assert torch.isfinite(loss)
     assert info["sup_ce"] < 0.7
+
+
+@pytest.mark.parametrize(
+    "model_cls",
+    [MLPNashBaseline, BipartiteGNNNash, AxialNashTransformer, AxialRefineNash],
+)
+def test_cuda_fp16_autocast_forward(model_cls):
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA non disponible")
+    kwargs = {"d_model": 32, "n_layers": 2} if model_cls is not MLPNashBaseline else {"max_size": 12, "hidden_dim": 64}
+    if model_cls in (AxialNashTransformer, AxialRefineNash):
+        kwargs["n_heads"] = 4
+    if model_cls is AxialRefineNash:
+        kwargs["n_refine"] = 3
+    model = model_cls(**kwargs).cuda()
+    A, B = _make_random_batch(2, 4, 5, seed=17)
+    A, B = A.cuda(), B.cuda()
+    with torch.amp.autocast("cuda", dtype=torch.float16):
+        x, y = model(A, B)
+        loss, _ = compute_nash_loss(A, B, x.float(), y.float(), loss_mode="exploitability")
+    assert torch.isfinite(loss)
+    loss.backward()

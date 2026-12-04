@@ -168,9 +168,10 @@ def evaluate_model_on_split(
     use_amp: bool = False,
     cached_buckets: dict[tuple[int, int], dict[str, Any]] | None = None,
     compute_eq_dist: bool = True,
+    verify_frozen: bool = True,
 ) -> dict[str, Any]:
     """Évalue un modèle sur toutes les tailles d'un split en respectant la mémoire VRAM."""
-    if check_frozen() != 0:
+    if verify_frozen and check_frozen() != 0:
         raise RuntimeError("Vérification check_frozen.py échouée : arrêt immédiat.")
 
     model.eval()

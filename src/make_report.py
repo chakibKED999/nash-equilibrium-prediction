@@ -34,7 +34,17 @@ def _df_to_markdown(df: pd.DataFrame) -> str:
 def _fmt_float(val: float, sci: bool = False) -> str:
     if val is None or (isinstance(val, float) and (np.isnan(val) or np.isinf(val))):
         return "inf"
+    if abs(val) < 1e-12:
+        val = 0.0
     return f"{val:.2e}" if sci else f"{val:.4f}"
+
+
+def _fmt_fixed(val: float, digits: int = 5) -> str:
+    if val is None or (isinstance(val, float) and (np.isnan(val) or np.isinf(val))):
+        return "inf"
+    if abs(val) < 1e-12:
+        val = 0.0
+    return f"{val:.{digits}f}"
 
 
 def generate_part1_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
@@ -217,7 +227,7 @@ def generate_part2_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
         vdf = pd.DataFrame(rows_val).sort_values("S")
         vdf_fmt = vdf.copy()
         for c in ["S", "in_mean", "in_med", "in_p95", "ood_mean", "ood_med", "ood_p95"]:
-            vdf_fmt[c] = vdf_fmt[c].map(lambda x: f"{x:.5f}")
+            vdf_fmt[c] = vdf_fmt[c].map(lambda x: _fmt_fixed(float(x), 5))
         vdf_fmt["ood_pct1e2"] = vdf_fmt["ood_pct1e2"].map(lambda x: f"{x:.2f}%")
         vdf_fmt.to_csv(TAB_DIR / "table2_part2_val_selection.csv", index=False)
         (TAB_DIR / "table2_part2_val_selection.md").write_text(_df_to_markdown(vdf_fmt), encoding="utf-8")
@@ -271,6 +281,7 @@ def generate_part2_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
                         "p95": ov["p95"],
                         "pct_lt_1e2": ov["pct_lt_1e-2"],
                         "pct_lt_5e2": ov["pct_lt_5e-2"],
+                        "dist_mean": ov.get("nearest_eq_dist_mean", np.nan),
                     }
                 )
                 for sz, sobj in sp_res.get("by_size", {}).items():
@@ -317,28 +328,35 @@ def generate_part2_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
                 pct1e2_std=("pct_lt_1e2", "std"),
                 pct5e2_avg=("pct_lt_5e2", "mean"),
                 pct5e2_std=("pct_lt_5e2", "std"),
+                dist_avg=("dist_mean", "mean"),
+                dist_std=("dist_mean", "std"),
             )
-            .fillna(0.0)
         )
+        for c in ["mean_std", "med_std", "p95_std", "pct1e2_std", "pct5e2_std"]:
+            agg[c] = agg[c].fillna(0.0)
         t3 = pd.DataFrame(
             {
                 "Modèle": agg["arch"],
                 "Split": agg["split"],
                 "Seeds": agg["n_seeds"],
                 "ε moyenne (± std)": [
-                    f"{m:.5f} ± {s:.5f}" for m, s in zip(agg["mean_avg"], agg["mean_std"])
+                    f"{_fmt_fixed(m, 5)} ± {_fmt_fixed(s, 5)}" for m, s in zip(agg["mean_avg"], agg["mean_std"])
                 ],
                 "ε médiane (± std)": [
-                    f"{m:.5f} ± {s:.5f}" for m, s in zip(agg["med_avg"], agg["med_std"])
+                    f"{_fmt_fixed(m, 5)} ± {_fmt_fixed(s, 5)}" for m, s in zip(agg["med_avg"], agg["med_std"])
                 ],
                 "ε p95 (± std)": [
-                    f"{m:.5f} ± {s:.5f}" for m, s in zip(agg["p95_avg"], agg["p95_std"])
+                    f"{_fmt_fixed(m, 5)} ± {_fmt_fixed(s, 5)}" for m, s in zip(agg["p95_avg"], agg["p95_std"])
                 ],
                 "< 1e-2 (%)": [
                     f"{m:.2f} ± {s:.2f}" for m, s in zip(agg["pct1e2_avg"], agg["pct1e2_std"])
                 ],
                 "< 5e-2 (%)": [
                     f"{m:.2f} ± {s:.2f}" for m, s in zip(agg["pct5e2_avg"], agg["pct5e2_std"])
+                ],
+                "Dist. éq. (m,n<=5)": [
+                    "—" if np.isnan(m) else f"{_fmt_fixed(m, 4)} ± {_fmt_fixed(0.0 if np.isnan(s) else s, 4)}"
+                    for m, s in zip(agg["dist_avg"], agg["dist_std"])
                 ],
             }
         )
@@ -356,7 +374,7 @@ def generate_part2_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
             )
             ood_fmt = ood_grp.copy()
             for c in ["mean", "median", "p95"]:
-                ood_fmt[c] = ood_fmt[c].map(lambda x: f"{x:.5f}")
+                ood_fmt[c] = ood_fmt[c].map(lambda x: _fmt_fixed(float(x), 5))
             ood_fmt["pct1e2"] = ood_fmt["pct1e2"].map(lambda x: f"{x:.2f}%")
             ood_fmt.to_csv(TAB_DIR / "table4_part2_test_by_size.csv", index=False)
             (TAB_DIR / "table4_part2_test_by_size.md").write_text(_df_to_markdown(ood_fmt), encoding="utf-8")
@@ -390,7 +408,7 @@ def generate_part2_artifacts(df_csv: pd.DataFrame) -> dict[str, Any]:
             )
             fam_fmt = fam_grp.copy()
             for c in ["mean", "median", "p95"]:
-                fam_fmt[c] = fam_fmt[c].map(lambda x: f"{x:.5f}")
+                fam_fmt[c] = fam_fmt[c].map(lambda x: _fmt_fixed(float(x), 5))
             fam_fmt["pct1e2"] = fam_fmt["pct1e2"].map(lambda x: f"{x:.2f}%")
             fam_fmt.to_csv(TAB_DIR / "table5_part2_test_by_family.csv", index=False)
             (TAB_DIR / "table5_part2_test_by_family.md").write_text(_df_to_markdown(fam_fmt), encoding="utf-8")

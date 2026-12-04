@@ -230,16 +230,20 @@ def _train_single_attempt(
             "val_in",
             device=device,
             batch_cells=cur_batch_cells,
+            use_amp=use_amp,
             cached_buckets=val_in_buckets,
             compute_eq_dist=False,
+            verify_frozen=False,
         )
         eval_ood = evaluate_model_on_split(
             model,
             "val_ood",
             device=device,
             batch_cells=cur_batch_cells,
+            use_amp=use_amp,
             cached_buckets=val_ood_buckets,
             compute_eq_dist=False,
+            verify_frozen=False,
         )
         s_val = compute_selection_score(eval_in["overall"], eval_ood["overall"])
 

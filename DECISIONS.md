@@ -26,3 +26,21 @@
   - **Méthode exacte complète (`n <= 8`)** : **`P4` (énumération + `P1`/`P3`)** — 98.4% de succès (`100%` pour `n <= 6`), temps médian `1.83 ms`.
   - **Méthode d'optimisation générale sans support (toutes tailles)** : **`P7` (GD projetée sur le simplexe)** — **35.1%** de succès à `ε < 1e-6` (contre 5.8% pour `P6` et 5.3% pour `P5`) et temps médian `953.7 ms` (contre `1110.9 ms` pour `P6`), car la projection euclidienne atteint exactement les faces frontières du simplexe sans blocage du facteur softmax $x_i(1-x_i) \to 0$. (`P6` reste pertinent si l'on tolère `ε < 1e-2` : 98.3% sous `1e-2`, p95 `5.40e-3`).
 - **Preuve** : `results/results.csv` (`part1_*`), `report/tables/table1_part1_summary.md`, `report/figures/fig1_part1_convergence.png`, `report/figures/fig2_part1_scaling.png`.
+
+## D4.1 — Choix de la fonction de perte pour la Partie II (`exploitability` + `hinge²`)
+- **Options testées sur `AxialNashTransformer` (seed 42, 12 époques)** :
+  1. `supervised` (entropie croisée sur meilleur équilibre / label LH) : `S = 0.171964`.
+  2. `hybrid` (`exploitability` + `hinge²` + `0.05 * sup_ce`) : `S = 0.051204`.
+  3. `exploitability` pure (`eps + 2*(r1² + r2²) + 0.5 * mean_hinge²`) : **`S = 0.023436`** (`val_in` médiane `0.0000`, `val_ood` médiane `0.0000`).
+- **Décision** : Adopter `loss_mode = "exploitability"` pour les architectures finales et la Phase 5 multi-seeds.
+- **Justification** : La non-unicité des équilibres (38.5 % de jeux non purs et jusqu'à 16+ équilibres) fait qu'une perte supervisée contre un label Lemke–Howson arbitraire induit des gradients contradictoires (moyennage hors équilibre) et dégrade la généralisation OOD. La perte auto-certifiante combinant exploitabilité (gradient fort loin de l'équilibre) et hinge² normalisé par la taille (régularité $C^1$ près de $\varepsilon=0$) est invariante aux permutations et à la taille.
+- **Preuve** : `results/results.csv` (`p4_ablation_axial_sup`, `p4_axial_hybrid`, `p4_ablation_axial_expl`).
+
+## D4.2 — Sélection d'architecture et d'hyperparamètres pour la Phase 5 multi-seeds
+- **Comparaison `n_refine=6` vs `n_refine=10`** :
+  - `p4_ablation_refine_expl` (`n_refine=6`, `lr=5e-4`, 12 époques) : `S = 0.016790`, `775.6 s`, `68.75% < 1e-2` sur `val_ood`.
+  - `p4_refine_k10` (`n_refine=10`, `lr=4e-4`, 16 époques) : `S = 0.016944`, `1463.1 s`.
+- **Décision** : Retenir `n_refine=6, lr=5e-4, epochs=12` pour `AxialRefineNash`, et entraîner 3 seeds (`42, 101, 202`) pour chacune des 4 architectures (`mlp`, `gnn`, `axial`, `axial_refine`) sous la perte `exploitability` avant l'évaluation finale unique sur le test (Phase 6).
+- **Preuve** : `report/tables/table2_part2_val_selection.md`, `report/figures/fig4_part2_validation_comparison.png`.
+
+

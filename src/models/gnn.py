@@ -19,7 +19,8 @@ def _masked_mean_max(
     count = mask.sum(dim=dim, keepdim=True).clamp_min(1).to(t.dtype).unsqueeze(-1)
     mean_v = t_zero.sum(dim=dim) / count.squeeze(dim)
 
-    t_neg = t.masked_fill(~m_exp, -1e9)
+    neg_inf = -1e4 if t.dtype == torch.float16 else -1e9
+    t_neg = t.masked_fill(~m_exp, neg_inf)
     max_v = t_neg.amax(dim=dim)
     # Si toute la tranche est masquée (nœud rembourré), remettre à 0
     has_any = mask.any(dim=dim).unsqueeze(-1)

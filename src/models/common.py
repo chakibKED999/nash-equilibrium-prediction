@@ -14,15 +14,17 @@ def masked_softmax(
     mask: torch.Tensor | None = None,
     dim: int = -1,
 ) -> torch.Tensor:
-    """Softmax masqué sur la dimension stratégique."""
+    """Softmax masqué sur la dimension stratégique (calculé en fp32 pour la stabilité)."""
+    orig_dtype = logits.dtype
+    logits_f = logits.float()
     if mask is not None:
-        logits = logits.masked_fill(~mask, -1e9)
-    probs = F.softmax(logits, dim=dim)
+        logits_f = logits_f.masked_fill(~mask, -1e9)
+    probs = F.softmax(logits_f, dim=dim)
     if mask is not None:
         probs = probs * mask.to(probs.dtype)
         denom = probs.sum(dim=dim, keepdim=True).clamp_min(1e-12)
         probs = probs / denom
-    return probs
+    return probs.to(orig_dtype)
 
 
 def extract_cell_features(
@@ -49,15 +51,16 @@ def extract_cell_features(
     n_cols = col_mask.sum(dim=1, keepdim=True).clamp_min(1).to(dtype).unsqueeze(1)  # (b,1,1)
 
     # Moyennes et maximums sur les lignes (meilleure réponse de J1 contre colonne j)
+    neg_inf = -1e4 if dtype == torch.float16 else -1e9
     a_col_mean = A_v.sum(dim=1, keepdim=True) / n_rows
     b_col_mean = B_v.sum(dim=1, keepdim=True) / n_rows
-    a_col_max = A_norm.masked_fill(~valid_rc, -1e9).amax(dim=1, keepdim=True)
+    a_col_max = A_norm.masked_fill(~valid_rc, neg_inf).amax(dim=1, keepdim=True)
     a_col_max = torch.where(col_mask.unsqueeze(1), a_col_max, torch.zeros_like(a_col_max))
 
     # Moyennes et maximums sur les colonnes (meilleure réponse de J2 contre ligne i)
     a_row_mean = A_v.sum(dim=2, keepdim=True) / n_cols
     b_row_mean = B_v.sum(dim=2, keepdim=True) / n_cols
-    b_row_max = B_norm.masked_fill(~valid_rc, -1e9).amax(dim=2, keepdim=True)
+    b_row_max = B_norm.masked_fill(~valid_rc, neg_inf).amax(dim=2, keepdim=True)
     b_row_max = torch.where(row_mask.unsqueeze(2), b_row_max, torch.zeros_like(b_row_max))
 
     regret_row_vs_j = A_v - a_col_max  # <= 0, vaut 0 ssi i est BR à j
