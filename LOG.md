@@ -63,6 +63,15 @@
 - `axial_refine` (seeds `42, 101, 202`) : `S = 0.016790`, `0.022517`, `0.019206` (moyenne `0.0195 ± 0.0029`).
 - Classement final sur la validation (`val_in` + `val_ood`, 3 seeds) : `axial_refine` (`0.0195 ± 0.0029`) > `gnn` (`0.0201 ± 0.0017`) > `axial` (`0.0238 ± 0.0018`) >> `mlp` (`0.2033 ± 0.0021`).
 
+## 2026-12-04 — Phase 6 : Évaluation unique sur test_in / test_ood et Rapport final
+- Exécution unique (`src/run_phase6_test.py`) des 12 checkpoints finaux (4 architectures × 3 seeds `42, 101, 202`), journalisée dans `results/test_runs.log` (24 entrées avec SHA-256) :
+  - `axial_refine` : `test_in` `0.00656 ± 0.00149` (`79.17% < 1e-2`, `97.76% < 5e-2`), `test_ood` **`0.01584 ± 0.00213`** (`p95 = 0.06928 ± 0.00758`, `66.64% < 1e-2`, `87.50% < 5e-2`).
+  - `gnn` : `test_in` **`0.00652 ± 0.00081`** (`80.64% < 1e-2`, `97.55% < 5e-2`), `test_ood` `0.01660 ± 0.00237` (`p95 = 0.07454 ± 0.00889`, `67.33% < 1e-2`, `85.41% < 5e-2`).
+  - `axial` : `test_in` `0.00794 ± 0.00074` (`77.77% < 1e-2`), `test_ood` `0.02025 ± 0.00233` (`p95 = 0.08383 ± 0.00319`, `62.88% < 1e-2`).
+  - `mlp` : `test_in` `0.09007 ± 0.00089` (`29.01% < 1e-2`), `test_ood` `0.22576 ± 0.00493` (`3.51% < 1e-2`).
+- Génération finale via `src/make_report.py` : 6 figures (`fig1` à `fig6`), 5 tableaux (`table1` à `table5`), rédaction de `report/rapport.md`, `report/REPRODUCE.md` et `report/ORAL.md`.
+
+
 
 
 

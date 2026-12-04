@@ -34,7 +34,7 @@ def _df_to_markdown(df: pd.DataFrame) -> str:
 def _fmt_float(val: float, sci: bool = False) -> str:
     if val is None or (isinstance(val, float) and (np.isnan(val) or np.isinf(val))):
         return "inf"
-    if abs(val) < 1e-12:
+    if abs(val) < 1e-18:
         val = 0.0
     return f"{val:.2e}" if sci else f"{val:.4f}"
 
@@ -42,7 +42,7 @@ def _fmt_float(val: float, sci: bool = False) -> str:
 def _fmt_fixed(val: float, digits: int = 5) -> str:
     if val is None or (isinstance(val, float) and (np.isnan(val) or np.isinf(val))):
         return "inf"
-    if abs(val) < 1e-12:
+    if abs(val) < 0.5 * (10.0 ** -digits):
         val = 0.0
     return f"{val:.{digits}f}"
 
