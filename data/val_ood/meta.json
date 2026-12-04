@@ -1,0 +1,59 @@
+{
+  "split": "val_ood",
+  "seed_base": 2900,
+  "n_games_per_size": 500,
+  "labeled": false,
+  "numpy_version": "2.5.5",
+  "total_attempted": 2000,
+  "total_rejected": 0,
+  "rejection_rate": 0.0,
+  "cross_split_replacements": 86,
+  "files": {
+    "m9_n9.npz": "538a92ccfded24d1fa22d8e180e27113897cdc2d9035814b4652372d61c46e86",
+    "m10_n10.npz": "3ab03284755c4bf1fbcb391bb33fdec9a16bc73df8a4906e76a80138720ea093",
+    "m7_n10.npz": "7282130fdd5e23003908f667012ff0d7346a8abbb24b70e388d691c652d76a94",
+    "m10_n7.npz": "dd9fc752da9a1ed03807d082154287cf33627d91e0c8f2a1a066a1e07c0e3760"
+  },
+  "items": [
+    {
+      "split": "val_ood",
+      "size": "9x9",
+      "seed": 2900,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/val_ood/m9_n9.npz"
+    },
+    {
+      "split": "val_ood",
+      "size": "10x10",
+      "seed": 2901,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/val_ood/m10_n10.npz"
+    },
+    {
+      "split": "val_ood",
+      "size": "7x10",
+      "seed": 2902,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/val_ood/m7_n10.npz"
+    },
+    {
+      "split": "val_ood",
+      "size": "10x7",
+      "seed": 2903,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/val_ood/m10_n7.npz"
+    }
+  ]
+}

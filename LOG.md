@@ -22,3 +22,19 @@
   - `P6` (Softmax + Adam) : 5.8% à `< 1e-6` (`98.3% < 1e-2`, `99.7% < 5e-2`), médiane `1.87e-3`, p95 `5.40e-3`, temps médian `1110.9 ms`.
   - `P7` (GD projetée simplexe) : **35.1%** à `< 1e-6` (`97.0% < 1e-2`, `99.2% < 5e-2`), médiane **`2.23e-4`**, temps médian `953.7 ms`.
 - Génération de `report/tables/table1_part1_summary.{csv,md}` et `report/figures/fig1_part1_convergence.png`, `fig2_part1_scaling.png`.
+
+## 2026-12-04 — Phase 1b & Phase 2 : Lemke–Howson, Dataset et Gate G2
+- `tests/test_lemke_howson.py` : 3/3 passés en 3.02 s (jeux classiques, nombre impair d'équilibres de Wilson pour `n <= 5`, et `0/10 000` échecs sur jeux aléatoires avec règle lexicographique sans repli de perturbation, `ε_max = 1.665e-15`).
+- Génération du dataset (`src/data/gen_dataset.py --workers 8`) :
+  - `train` : 196 000 jeux (49 tailles `2..8`, 4 000/taille, seeds `1000+`), 0 rejet.
+  - `val_in` : 14 700 jeux (49 tailles `2..8`, 300/taille, seeds `2000+`), 0 rejet.
+  - `val_ood` : 2 000 jeux (`9x9, 10x10, 7x10, 10x7`, 500/taille, seeds `2900+`).
+  - `test_in` : 14 700 jeux (49 tailles `2..8`, 300/taille, seeds `3000+`), 0 rejet.
+  - `test_ood` : 4 000 jeux (`11x11, 12x12, 15x15, 20x20, 8x12, 12x8, 5x15, 15x5`, 500/taille, seeds `3900+`).
+- Vérification Gate G2 (`src/data/gate_g2.py`) :
+  - `label_failures = 0` sur 225 400 jeux étiquetés (`max_label_eps = 2.65e-14 < 1e-8`), taux de rejet `0.0 %`.
+  - `leakage_collisions = 0` entre tous les splits (vérification de signature normalisée + brute).
+  - Équilibres purs : `61.46 %` (`138 538 / 225 400`).
+  - 57 fichiers de test + `src/metrics.py` = 58 empreintes SHA-256 gelées dans `FROZEN.sha256`.
+  - Histogrammes générés dans `report/figures/fig3_dataset_histograms.png`.
+

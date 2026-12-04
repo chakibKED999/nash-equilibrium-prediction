@@ -1,0 +1,103 @@
+{
+  "split": "test_ood",
+  "seed_base": 3900,
+  "n_games_per_size": 500,
+  "labeled": false,
+  "numpy_version": "2.5.5",
+  "total_attempted": 4000,
+  "total_rejected": 0,
+  "rejection_rate": 0.0,
+  "cross_split_replacements": 86,
+  "files": {
+    "m11_n11.npz": "bfe8ca8e2bcea1f0789d159e720468de95fa59612c0f80c06673d511321f2fca",
+    "m12_n12.npz": "11f7b291496ce1812812ef808cb337430b3242291d4df43c94d90c9b186681da",
+    "m15_n15.npz": "6244c105145b812625d6db8ed7ee8f7277749a65fe2a7872bc81e1045e411cfe",
+    "m20_n20.npz": "0d577f5bf4c2dc01c4e1ffd6bc8ba4497e9d32ab82fea52df3dcdb572ddbae7b",
+    "m8_n12.npz": "9befa06789bc6599155ba4058965cd1c3b2071a521e6bac627c9745383200dea",
+    "m12_n8.npz": "cf368130390beaa735c4ddd90645c300c7144c81135a34903dcdcc71fa04b967",
+    "m5_n15.npz": "ae8cc3cd7a7c0a6547480a1cc31199b2f967aa4a36dc3373b05e6c3887e04e3b",
+    "m15_n5.npz": "19817ee138618dbaccbbd429dc61fa47caef1ce50aa1a8cfc4da6990450ce44e"
+  },
+  "items": [
+    {
+      "split": "test_ood",
+      "size": "11x11",
+      "seed": 3900,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m11_n11.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "12x12",
+      "seed": 3901,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m12_n12.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "15x15",
+      "seed": 3902,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m15_n15.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "20x20",
+      "seed": 3903,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m20_n20.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "8x12",
+      "seed": 3904,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m8_n12.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "12x8",
+      "seed": 3905,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m12_n8.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "5x15",
+      "seed": 3906,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m5_n15.npz"
+    },
+    {
+      "split": "test_ood",
+      "size": "15x5",
+      "seed": 3907,
+      "n_games": 500,
+      "attempted": 500,
+      "rejected": 0,
+      "resumed": false,
+      "path": "data/test_ood/m15_n5.npz"
+    }
+  ]
+}
